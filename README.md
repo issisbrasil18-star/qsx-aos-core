@@ -67,10 +67,23 @@ Nunca por imports internos, e nunca executa direto na exchange.
 ## Status da migração
 
 - [x] Estrutura soberana criada, contratos v1 definidos
+- [x] **RC 1.3 — Alpha Passport v2 + Champion/Challenger**: 9 gates com
+      evidência obrigatória, fingerprint sobre o conteúdo de evidência,
+      Capacity/Stability falham fechado sem medição, VALIDATED declarado sem
+      evidência é rejeitado, score de promoção determinístico (OOS, Sharpe,
+      Profit Factor, drawdown, sensibilidade a custos)
+- [x] **RC 1.4 — Persistent Event Store**: SQLite append-only com WAL +
+      synchronous=FULL, sequência monotônica, hash chain SHA-256, idempotência
+      por event_id e idempotency key, snapshots, recovery no startup,
+      verificação de cadeia e exportação de evidência
+- [x] **RC 1.5 — State Engine / Gate 1**: PortfolioState como projeção
+      determinística do Event Store (única fonte de verdade), cursor
+      monotônico, checkpoint com verificação de integridade, replay completo ==
+      projeção viva, rollback não deixa evento para projeção, violação de
+      ordenação falha fechado
 - [x] **RC 1.7 — Strategy Observability** (gate STRATEGY-01: TEST → FAILURE TEST
-      → INTEGRITY TEST → PASS, 28 testes): StrategyMonitor + HealthMonitor +
-      EventStore com hash chain, idempotência determinística, detecção de
-      corrupção e API read-only `GET /strategy/health` (PAPER_ONLY)
+      → INTEGRITY TEST → PASS; gate report em docs/releases/): StrategyMonitor +
+      HealthMonitor + EventStore, idempotência determinística, API read-only
 - [ ] **Fase 1** — fusão controlada do QSX v5.1 MARKET RC 1.6 com os
       componentes ainda superiores dos RC 0.1 / 1.0 / 1.4
 - [ ] **Fase 2** — implementação dos contratos nos componentes
@@ -85,9 +98,14 @@ lineage Alpha/Signal/Order ponta a ponta, decisão única do swarm.
 
 ```bash
 pip install -r requirements.txt
-uvicorn observability.api:app --port 8000   # GET /strategy/health
-pytest tests/                               # gate STRATEGY-01
+uvicorn observability.api:app --port 8000
+pytest tests/    # regressão completa (RC 1.3/1.4/1.5/1.7)
 ```
+
+Endpoints read-only (todos reportam live_trading_enabled=false):
+`/strategy/health` · `/events` · `/events/{correlation_id}` ·
+`/events/verify` · `/events/export?correlation_id=...` · `/snapshots` ·
+`/recovery/status` · `/replay/{correlation_id}` · `/state-engine/status`
 
 Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para o desenho completo e
 [docs/ROADMAP_INSTITUCIONAL.md](docs/ROADMAP_INSTITUCIONAL.md) para o roteiro

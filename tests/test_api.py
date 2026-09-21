@@ -42,3 +42,58 @@ def test_endpoint_never_creates_orders(tmp_path):
     client, _ = _client(tmp_path)
     assert client.post("/strategy/health").status_code == 405
     assert client.get("/strategy/health").json()["live_trading_enabled"] is False
+
+
+# ------------------------------------------------ RC 1.4 / RC 1.5 endpoints
+def test_events_and_verify_endpoints(tmp_path):
+    app = create_app(store_path=str(tmp_path / "e.db"))
+    client = TestClient(app)
+    app.state.store.append(
+        "PAPER_FILL",
+        {"instrument": "BTCUSDT", "side": "buy", "qty": 0.5, "price": 60000},
+        correlation_id="corr-9")
+    assert client.get("/events").json()["total"] == 1
+    body = client.get("/events/corr-9").json()
+    assert body["count"] == 1
+    assert client.get("/events/verify").json()["chain_ok"] is True
+    assert client.get("/replay/corr-9").json()["count"] == 1
+    assert client.get("/events/verify").json()["event_count"] == 1
+
+
+def test_missing_correlation_returns_404(tmp_path):
+    app = create_app(store_path=str(tmp_path / "e.db"))
+    client = TestClient(app)
+    assert client.get("/events/nao-existe").status_code == 404
+
+
+def test_state_engine_status_and_recovery(tmp_path):
+    app = create_app(store_path=str(tmp_path / "e.db"))
+    client = TestClient(app)
+    app.state.store.append(
+        "PAPER_FILL",
+        {"instrument": "ETHUSDT", "side": "buy", "qty": 2.0, "price": 3000})
+    app.state.engine.project()  # evento chegou depois do startup replay
+    body = client.get("/state-engine/status").json()
+    assert body["cursor"] == 0
+    assert len(body["state_hash"]) == 64
+    assert body["live_trading_enabled"] is False
+    rec = client.get("/recovery/status").json()
+    assert rec["startup_replay_completed"] is True
+    assert rec["live_trading_enabled"] is False
+
+
+def test_snapshots_endpoint(tmp_path):
+    app = create_app(store_path=str(tmp_path / "e.db"))
+    client = TestClient(app)
+    app.state.store.append("PAPER_FILL", {"instrument": "BTC", "side": "buy", "qty": 1, "price": 1})
+    app.state.engine.project()
+    app.state.engine.checkpoint()
+    snaps = client.get("/snapshots").json()["snapshots"]
+    assert len(snaps) == 1 and snaps[0]["cursor_seq"] == 0
+
+
+def test_root_declares_paper_only(tmp_path):
+    app = create_app(store_path=str(tmp_path / "e.db"))
+    body = TestClient(app).get("/").json()
+    assert body["live_trading_enabled"] is False
+    assert body["mode"] == "PAPER"
