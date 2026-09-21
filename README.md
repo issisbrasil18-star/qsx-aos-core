@@ -67,6 +67,10 @@ Nunca por imports internos, e nunca executa direto na exchange.
 ## Status da migração
 
 - [x] Estrutura soberana criada, contratos v1 definidos
+- [x] **RC 1.7 — Strategy Observability** (gate STRATEGY-01: TEST → FAILURE TEST
+      → INTEGRITY TEST → PASS, 28 testes): StrategyMonitor + HealthMonitor +
+      EventStore com hash chain, idempotência determinística, detecção de
+      corrupção e API read-only `GET /strategy/health` (PAPER_ONLY)
 - [ ] **Fase 1** — fusão controlada do QSX v5.1 MARKET RC 1.6 com os
       componentes ainda superiores dos RC 0.1 / 1.0 / 1.4
 - [ ] **Fase 2** — implementação dos contratos nos componentes
@@ -77,11 +81,15 @@ Nunca por imports internos, e nunca executa direto na exchange.
 Correções obrigatórias na fusão: RiskSnapshot real (medido, não placeholder),
 lineage Alpha/Signal/Order ponta a ponta, decisão única do swarm.
 
+## Como rodar (RC 1.7 — telemetria)
+
+```bash
+pip install -r requirements.txt
+uvicorn observability.api:app --port 8000   # GET /strategy/health
+pytest tests/                               # gate STRATEGY-01
+```
+
 Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para o desenho completo e
 [docs/ROADMAP_INSTITUCIONAL.md](docs/ROADMAP_INSTITUCIONAL.md) para o roteiro
 de nível máximo (paper trading institucional: gates G0–G4, incrementos e
 sequência de 90 dias).
-
-**Premissa operacional herdada do roadmap institucional:** o QSX-AOS
-permanece exclusivamente em paper trading, sem corretora conectada,
-credenciais de execução ou capital real.
