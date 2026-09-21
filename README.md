@@ -77,4 +77,11 @@ Nunca por imports internos, e nunca executa direto na exchange.
 Correções obrigatórias na fusão: RiskSnapshot real (medido, não placeholder),
 lineage Alpha/Signal/Order ponta a ponta, decisão única do swarm.
 
-Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para o desenho completo.
+Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para o desenho completo e
+[docs/ROADMAP_INSTITUCIONAL.md](docs/ROADMAP_INSTITUCIONAL.md) para o roteiro
+de nível máximo (paper trading institucional: gates G0–G4, incrementos e
+sequência de 90 dias).
+
+**Premissa operacional herdada do roadmap institucional:** o QSX-AOS
+permanece exclusivamente em paper trading, sem corretora conectada,
+credenciais de execução ou capital real.
