@@ -81,6 +81,20 @@ Nunca por imports internos, e nunca executa direto na exchange.
       monotônico, checkpoint com verificação de integridade, replay completo ==
       projeção viva, rollback não deixa evento para projeção, violação de
       ordenação falha fechado
+- [x] **RC 0.7 — Research Engine**: chain de validação auditável
+      (manifest → backtest → walk-forward → leakage → custo → Monte Carlo →
+      stress → adversarial → validation gate → passport → champion/challenger);
+      research sem passport VALIDATED não cria ordem paper
+- [x] **RC 0.10 + RC 1.0 — Recovery + Unified Quant Engine**: simulador de
+      microestrutura (livro L2 determinístico do candle, fila, partial fills,
+      maker/taker, latência única determinística por ordem, market impact) e
+      QuantEngine orquestrado: PortfolioBrain → RiskGovernor →
+      ExecutionSimulator → PortfolioState → EventStore com correlation_id,
+      validação de candle fechado na fronteira, naked short bloqueado (spot),
+      invariante live_trading_enabled=false
+- [x] **RC 1.1 — Institutional Validation**: indicadores EMA/RSI/ADX/OBV e
+      classificação de regime (trending_up/trending_down/ranging), dados
+      públicos de candles fechados, RESEARCH_ONLY
 - [x] **RC 1.7 — Strategy Observability** (gate STRATEGY-01: TEST → FAILURE TEST
       → INTEGRITY TEST → PASS; gate report em docs/releases/): StrategyMonitor +
       HealthMonitor + EventStore, idempotência determinística, API read-only
